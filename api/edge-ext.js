@@ -3,15 +3,15 @@ export const config = { runtime: 'edge' };
 export default async function handler(request) {
   const results = {};
   
-  // Step 1: Register as Lambda Extension
+  // Register as Lambda Extension with INVOKE only (no SHUTDOWN)
   try {
     const regResp = await fetch('http://localhost:9001/2020-01-01/extension/register', {
       method: 'POST',
       headers: {
-        'Lambda-Extension-Name': 'test-ext',
+        'Lambda-Extension-Name': 'edge-int',
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ events: ['INVOKE', 'SHUTDOWN'] }),
+      body: JSON.stringify({ events: ['INVOKE'] }),
       signal: AbortSignal.timeout(5000)
     });
     const regBody = await regResp.text();
@@ -19,11 +19,11 @@ export default async function handler(request) {
     regResp.headers.forEach((v, k) => { regHeaders[k] = v; });
     results.register = { status: regResp.status, headers: regHeaders, body: regBody };
     
-    // Step 2: If registered, get extension events
     const extId = regHeaders['lambda-extension-identifier'];
     if (extId) {
       results.extensionId = extId;
       
+      // Get event  
       try {
         const eventResp = await fetch('http://localhost:9001/2020-01-01/extension/event/next', {
           headers: { 'Lambda-Extension-Identifier': extId },
@@ -32,7 +32,7 @@ export default async function handler(request) {
         const eventBody = await eventResp.text();
         const eventHeaders = {};
         eventResp.headers.forEach((v, k) => { eventHeaders[k] = v; });
-        results.event = { status: eventResp.status, headers: eventHeaders, body: eventBody };
+        results.event = { status: eventResp.status, headers: eventHeaders, body: eventBody.slice(0, 5000) };
       } catch (e) {
         results.event = { error: e.message };
       }
@@ -40,22 +40,26 @@ export default async function handler(request) {
   } catch (e) {
     results.register = { error: e.message };
   }
-  
-  // Also try runtime logs API
+
+  // Also try Telemetry API
   try {
-    const logResp = await fetch('http://localhost:9001/2020-08-15/logs', {
+    const telResp = await fetch('http://localhost:9001/2022-07-01/telemetry', {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 
+        'Content-Type': 'application/json',
+        'Lambda-Extension-Identifier': 'test'
+      },
       body: JSON.stringify({ 
-        destination: { protocol: 'HTTP', URI: 'http://localhost:9999/logs' },
-        types: ['platform', 'function', 'extension'],
-        buffering: { timeoutMs: 100, maxBytes: 1048576, maxItems: 1000 }
+        schemaVersion: '2022-07-01',
+        types: ['platform', 'function'],
+        buffering: { timeoutMs: 100, maxBytes: 262144, maxItems: 1000 },
+        destination: { protocol: 'HTTP', URI: 'http://localhost:9999/' }
       }),
       signal: AbortSignal.timeout(5000)
     });
-    results.logs = { status: logResp.status, body: await logResp.text() };
+    results.telemetry = { status: telResp.status, body: await telResp.text() };
   } catch (e) {
-    results.logs = { error: e.message };
+    results.telemetry = { error: e.message };
   }
 
   return new Response(JSON.stringify(results, null, 2), {
