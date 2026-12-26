@@ -1,7 +1,18 @@
 {
   "rewrites": [
-    { "source": "/ssrf/httpbin-redir", "destination": "https://httpbin.org/redirect-to?url=http%3A%2F%2Flocalhost%3A4566%2F&status_code=302" },
     { "source": "/ssrf/external", "destination": "https://httpbin.org/ip" },
-    { "source": "/ssrf/headers", "destination": "https://httpbin.org/headers" }
+    { "source": "/ssrf/hex", "destination": "http://0x7f000001/" },
+    { "source": "/ssrf/oct", "destination": "http://0177.0.0.1/" },
+    { "source": "/ssrf/dec", "destination": "http://2130706433/" },
+    { "source": "/ssrf/ipv6", "destination": "http://[::1]/" },
+    { "source": "/ssrf/ipv6map", "destination": "http://[::ffff:127.0.0.1]/" },
+    { "source": "/ssrf/meta", "destination": "http://169.254.169.254/latest/meta-data/" },
+    { "source": "/ssrf/meta-hex", "destination": "http://0xa9fea9fe/latest/meta-data/" },
+    { "source": "/ssrf/meta-dec", "destination": "http://2852039166/latest/meta-data/" },
+    { "source": "/ssrf/nip", "destination": "http://127.0.0.1.nip.io/" },
+    { "source": "/ssrf/sslip", "destination": "http://127.0.0.1.sslip.io/" },
+    { "source": "/ssrf/zero", "destination": "http://0.0.0.0/" },
+    { "source": "/ssrf/0", "destination": "http://0/" },
+    { "source": "/ssrf/bracket", "destination": "http://[0:0:0:0:0:ffff:127.0.0.1]/" }
   ]
 }
