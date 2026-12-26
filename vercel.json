@@ -1,7 +1,7 @@
 {
   "rewrites": [
-    { "source": "/ssrf/local/:path*", "destination": "http://localhost:4566/:path*" },
-    { "source": "/ssrf/meta/:path*", "destination": "http://169.254.169.254/:path*" },
-    { "source": "/ssrf/internal/:path*", "destination": "http://127.0.0.1:9001/:path*" }
+    { "source": "/ssrf/httpbin-redir", "destination": "https://httpbin.org/redirect-to?url=http%3A%2F%2Flocalhost%3A4566%2F&status_code=302" },
+    { "source": "/ssrf/external", "destination": "https://httpbin.org/ip" },
+    { "source": "/ssrf/headers", "destination": "https://httpbin.org/headers" }
   ]
 }
